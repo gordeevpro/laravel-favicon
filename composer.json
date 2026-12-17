@@ -1,0 +1,49 @@
+{
+    "name": "gordeevpro/laravel-favicon",
+    "description": "Website favicon and web app icon generation.",
+    "keywords": [
+        "laravel",
+        "favicon",
+        "icons",
+        "web-app-manifest",
+        "intervention-image"
+    ],
+    "homepage": "https://github.com/gordeevpro/laravel-favicon",
+    "type": "library",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "Gordeev.Pro",
+            "email": "hello@gordeev.pro",
+            "homepage": "https://gordeev.pro",
+            "role": "Top-Tier Laravel, Livewire & Filament Engineering & Design Studio \u2014 High-Load Architecture, Rust, Redis, Bespoke Signature UI/UX Design, Tailwind CSS, Alpine.js & Production-Grade Open-Source Packages"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/gordeevpro/laravel-favicon/issues",
+        "source": "https://github.com/gordeevpro/laravel-favicon"
+    },
+    "funding": [
+        {
+            "type": "custom",
+            "url": "https://boosty.to/gordeevpro"
+        }
+    ],
+    "require": {
+        "php": "^8.4",
+        "intervention/image": "^3",
+        "laravel/framework": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "GordeevPro\\StarterKit\\Favicon\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "GordeevPro\\StarterKit\\Favicon\\FaviconServiceProvider"
+            ]
+        }
+    }
+}
