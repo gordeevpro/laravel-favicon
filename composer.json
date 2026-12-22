@@ -34,6 +34,9 @@
         "intervention/image": "^3",
         "laravel/framework": "^13.0"
     },
+    "suggest": {
+        "ext-imagick": "Required to generate favicons from SVG source files (ImageMagick with SVG support)."
+    },
     "autoload": {
         "psr-4": {
             "GordeevPro\\StarterKit\\Favicon\\": "src/"

@@ -10,6 +10,12 @@ Generate a complete favicon bundle — multi-size `favicon.ico`, `favicon.svg`, 
 
 *Example admin interface powered by `FaviconGenerator`. The package itself is framework-focused and generates the files without prescribing UI markup.*
 
+## Requirements
+
+- PHP 8.4+ and Laravel 13
+- `ext-gd` or `ext-imagick` for raster source images (`PNG`, `JPG`, `WebP`)
+- **PHP ImageMagick extension (`ext-imagick`) compiled with SVG support** — required when generating favicons from `SVG` source files
+
 ## Installation
 
 Install the package via Composer:
