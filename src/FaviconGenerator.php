@@ -8,6 +8,7 @@ use Imagick;
 use ImagickPixel;
 use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
+use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 use InvalidArgumentException;
@@ -28,7 +29,11 @@ class FaviconGenerator
 
     public function __construct()
     {
-        $this->manager = new ImageManager($this->isSvgSupported() ? new ImagickDriver() : new GdDriver());
+        $driverClass = $this->isSvgSupported() ? ImagickDriver::class : GdDriver::class;
+
+        $this->manager = method_exists(ImageManager::class, 'usingDriver')
+            ? ImageManager::usingDriver($driverClass)
+            : new ImageManager(new $driverClass());
     }
 
     public function generate(string $sourcePath, string $outputDir, string $backgroundColor = ''): array
@@ -52,10 +57,10 @@ class FaviconGenerator
 
         $image = $extension === 'svg'
             ? $this->decodeSvgWithTransparency($sourcePath)
-            : $this->manager->read($sourcePath);
+            : $this->readImage($sourcePath);
 
         if ($backgroundColor !== '') {
-            $image->blendTransparency($this->normalizeHexColor($backgroundColor));
+            $this->applyBackgroundColor($image, $this->normalizeHexColor($backgroundColor));
         }
 
         foreach ($this->pngSizes as $filename => $size) {
@@ -81,7 +86,34 @@ class FaviconGenerator
             throw new RuntimeException(__('gsk-favicon::errors.svg_unreadable'), previous: $exception);
         }
 
-        return $this->manager->read($imagick->getImageBlob());
+        return $this->readImage($imagick->getImageBlob());
+    }
+
+    protected function readImage(string $input): ImageInterface
+    {
+        return method_exists($this->manager, 'decode')
+            ? $this->manager->decode($input)
+            : $this->manager->read($input);
+    }
+
+    protected function applyBackgroundColor(ImageInterface $image, string $hexColor): void
+    {
+        if (method_exists($image, 'fillTransparentAreas')) {
+            $image->fillTransparentAreas($hexColor);
+
+            return;
+        }
+
+        $image->blendTransparency($hexColor);
+    }
+
+    protected function encodePng(ImageInterface $image): string
+    {
+        if (method_exists($image, 'encodeUsingFormat') && enum_exists(Format::class)) {
+            return (string) $image->encodeUsingFormat(Format::PNG);
+        }
+
+        return (string) $image->toPng();
     }
 
     protected function generateSvg(string $sourcePath, string $extension, string $outputDir, string $backgroundColor): string
@@ -143,7 +175,7 @@ XML);
             $entries[] = [
                 'width' => $size,
                 'height' => $size,
-                'data' => (string) $resized->toPng(),
+                'data' => $this->encodePng($resized),
             ];
         }
 
